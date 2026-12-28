@@ -11,7 +11,7 @@
   "license": "ISC",
   "dependencies": {
     "@livechat/lc-sdk-js": "file:../..",
-    "axios": "^1.12.2",
+    "axios": "^1.22.0",
     "ws": "^8.13.0"
   },
   "devDependencies": {
