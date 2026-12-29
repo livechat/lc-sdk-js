@@ -1,6 +1,6 @@
 import { TokenGetter, validateTokenGetter } from "../authorization";
 import { ApiURL, ApiVersion } from "./constants";
-import axios, { AxiosError } from "axios";
+import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
 import { v4 } from "uuid";
 
 type apiType = "agent" | "customer" | "configuration";
@@ -29,19 +29,27 @@ export class WebAPI {
   }
 
   async send<T = unknown>(name: string, req: any): Promise<T> {
+    return this.unwrap<T>(this.call(name, req || {}));
+  }
+
+  protected async sendFile<T = unknown>(data: unknown, config?: AxiosRequestConfig): Promise<T> {
+    return this.unwrap<T>(axios.post(this.actionURL("upload_file"), data, config));
+  }
+
+  private async unwrap<T>(request: Promise<AxiosResponse<T>>): Promise<T> {
     try {
-      const response = await this.call(name, req || {});
-      return response.data;
+      return (await request).data;
     } catch (e) {
-      if (isAxiosError<ResponseError>(e) && e.response) {
-        throw e.response?.data.error;
-      }
-      throw e;
+      throw isAxiosError<Partial<ResponseError>>(e) ? e.response?.data?.error ?? e : e;
     }
   }
 
+  private actionURL(action: string): string {
+    return `https://${this.APIURL}/v${this.version}/${this.type}/action/${action}`;
+  }
+
   private async call(action: string, payload: any): Promise<any> {
-    const url = ["https:/", this.APIURL, `v${this.version}`, this.type, "action", action].join("/");
+    const url = this.actionURL(action);
     const { accessToken, organizationID, region, tokenType } = this.tokenGetter();
     const method = this.actionsMethodGet.indexOf(action) >= 0 ? "GET" : "POST";
 
