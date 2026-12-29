@@ -1,6 +1,6 @@
 {
   "name": "@livechat/lc-sdk-js",
-  "version": "7.0.6",
+  "version": "7.0.7",
   "description": "LiveChat SDK in JS",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
