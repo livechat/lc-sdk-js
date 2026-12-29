@@ -28,7 +28,6 @@ import type {
   UploadFileResponse,
   WebAPIOptions,
 } from "./structures";
-import axios from "axios";
 
 export default class Web extends WebAPI {
   constructor(clientID: string, tokenGetter: TokenGetter, options?: WebAPIOptions) {
@@ -113,8 +112,7 @@ export default class Web extends WebAPI {
    * @param config - axios config parameter
    */
   async uploadFile(data: any, config: any): Promise<UploadFileResponse> {
-    const url = `${this.APIURL}/v${this.version}/${this.type}/action/upload_file`;
-    return axios.post(url, data, config);
+    return this.sendFile(data, config);
   }
 
   /**
